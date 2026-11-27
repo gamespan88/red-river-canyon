@@ -59,7 +59,12 @@ if (gameStats.bytes > MAX_GAME_BYTES) {
 }
 
 // --- hand over -------------------------------------------------------------
-rmSync(out, { recursive: true, force: true });
+// Clear the output directory's CONTENTS only: the grader mounts /output as
+// a writable volume but the process may not delete the mount point itself
+// (removing it needs write access to its parent, which fails with EACCES).
+for (const name of readdirSync(out)) {
+  rmSync(join(out, name), { recursive: true, force: true });
+}
 mkdirSync(join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
